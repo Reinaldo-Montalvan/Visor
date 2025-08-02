@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="songTitle">Ver Canción</title> <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/vista_cancion.css" />
+  <link rel="stylesheet" href="css/presentation_mode.css"> <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/jzz@1.2.0/jzz.min.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-container">
+      <a href="#" class="logo">Visor de Acordes</a>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="lista_canciones.html">Canciones</a></li>
+          <li><a href="subir_cancion.html">Subir Canción</a></li>
+          <li><a href="repertorios.html">Repertorios</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="form-section">
+    <main class="contenedor-acordes">
+      <section class="encabezado-cancion">
+        <h1 id="songName">titulo de la cancion</h1> <p>Artista: <strong id="songArtist">Artista</strong></p> <p>
+          Tono Original: <span id="songKey">notes</span> &nbsp; | &nbsp; BPM: <span id="bpm">tempo</span> &nbsp; | &nbsp;
+          Time: <span id="tiempo">figura</span>
+        </p>
+      </section>
+
+      <div class="presentation-controls">
+          <div class="control-group">
+              <label for="transposeKey">Transponer a:</label>
+              <select id="transposeKey">
+                  </select>
+              <button id="resetTransposeBtn" class="btn secondary-btn">Restablecer Tono</button>
+          </div>
+
+          <div class="control-group">
+              <label for="scrollSpeed">Velocidad de Scroll:</label>
+              <input type="range" id="scrollSpeed" min="1" max="10" value="5">
+              <button id="toggleScrollBtn" class="btn primary-btn">Iniciar Scroll</button>
+          </div>
+
+          <button id="fullscreenBtn" class="btn secondary-btn">Pantalla Completa</button>
+      </div>
+
+      <section class="mapa-cancion">
+        <h3>Mapa de la Canción</h3>
+        <div id="mapaCancionContainer" class="mapa-iconos-grid">
+          </div>
+      </section>
+
+      <div id="songContent" class="song-content-display">
+        <p>Cargando letra y acordes...</p>
+      </div>
+
+    </main>
+    <div class="pdf-download-control" style="text-align: center; margin-top: 20px;">
+      <button id="downloadPdfBtn" class="btn primary-btn">Descargar PDF</button>
+      <button id="printPdfBtn" class="btn secondary-btn" style="margin-left: 10px;">Imprimir Canción (a PDF)</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/vista_cancion_script.js"></script>
+</body>
+</html>

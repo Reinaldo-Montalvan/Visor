@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agregar letra y acordes</title>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <script type="module" src="js/script.js"></script>
+
+  <style>
+    /* Contenedor para cada par de línea de acorde + línea de letra */
+.song-line-pair {
+  display: flex;
+  flex-direction: column; /* Apila los hijos verticalmente */
+  margin-bottom: 5px; /* Espacio entre diferentes pares de líneas de canción */
+  font-family: monospace; /* Para mantener la alineación de los espacios */
+  white-space: pre; /* IMPORTANTE: Mantiene los espacios y saltos de línea dentro de los div */
+}
+
+/* Estilo para la línea de acordes */
+.chord-display {
+  color: #ff7700; /* Un color distintivo para los acordes */
+  font-weight: bold;
+  line-height: 1.2em; /* Controla el espacio vertical entre acorde y letra */
+}
+
+/* Estilo para la línea de letra */
+.lyric-display {
+  line-height: 1.2em; /* Controla el espacio vertical */
+  margin-top: -0.2em; /* Pequeño ajuste para acercar más la letra al acorde */
+  /* Puedes ajustar este valor negativo para controlar la cercanía */
+}
+    #seccionModelo {
+      display: none;
+    }
+    .zonavistaprevia {
+      margin-top: 20px;
+      font-family: monospace;
+      /*white-space: pre-line;  Mantiene saltos de línea y espacios */
+      grid: 1fr;
+    }
+    /* Estilos para la vista previa, puedes ajustarlos */
+    .seccion {
+      border: 1px solid #eee;
+      padding: 10px;
+      margin-bottom: 15px;
+      background-color: #fcfcfc;
+    }
+    .cabecera {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 5px;
+    }
+    .icono-seccion {
+      background-color: #ffffff;
+      color: rgb(24, 24, 24);
+      padding: 3px 8px;
+      margin-right: 10px;
+      font-weight: bold;
+    }
+    .titulo-seccion {
+      font-weight: bold;
+      font-size: 1.1em;
+      text-transform: capitalize;
+    }
+    .notas-director {
+      font-style: italic;
+      color: #555;
+      margin-bottom: 10px;
+      font-size: 0.9em;
+    }
+    .linea-cancion {
+      white-space: pre; /* Mantiene espacios y formato de línea */
+      font-family: monospace;
+    }
+    .chord {
+      color: #007bff; /* Color para los acordes */
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="#" class="logo">Visor de Acordes</a>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="lista_canciones.html">Canciones</a></li>
+          <li><a href="subir_cancion.html">Subir Canción</a></li>
+          <li><a href="repertorios.html">Repertorios</a></li> <li><a href="#">Contacto</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="form-section">
+    <main class="contenedor-acordes">
+      <section class="encabezado-cancion">
+        <h1>titulo de la cancion</h1>
+        <p><strong>Artista</strong></p>
+        <p>
+          Tono: <span id="tono">notes</span> &nbsp; | &nbsp;
+          BPM: <span id="bpm">tempo</span> &nbsp; | &nbsp;
+          Time: <span id="tiempo">figura</span>
+        </p>
+      </section>
+
+      <div class="double-buttons">
+        <button class="tab active">VER CANCION</button>
+        <button class="tab">MELODÍAS</button>
+      </div>
+
+      <div class="double-buttons">
+        <button class="btn guardar">Guardar y Vista previa</button>
+        <button class="btn agregar" id="agregarSeccionBtn">Agg sección</button>
+      </div>
+      <div id="contenedorSecciones">
+        <section id="seccionModelo" class="form-section">
+          <div class="form-group">
+            <div class="row">
+              <div class="form-group">
+                <label>Sección 1</label>
+                <div class="row form-group">
+                  <select name="parte[]">
+                    <option value="">Parte de la canción</option>
+                    <option value="intro">Intro</option>
+                    <option value="estrofa">Estrofa</option>
+                    <option value="precoro">Pre Coro</option>
+                    <option value="coro">Coro</option>
+                    <option value="puente">Puente</option>
+                    <option value="solo">Solo</option>
+                    <option value="instrumental">Instrumental</option>
+                    <option value="final">Final</option>
+                  </select>
+                  <div><input type="number" name="orden[]" value="1" min="1" /></div>
+                </div>
+                <div class="form-group">
+                  <textarea name="letra[]" placeholder="Escribe la letra y acorde [C]"></textarea>
+                </div>
+                <div class="form-group">
+                  <input type="text" name="comentarios[]" placeholder="COMENTARIOS DEL LIDER" />
+                </div>
+              </div>
+              <div class="zonavistaprevia">
+                <div class="seccionVP">
+                  <div class="cabecera">
+                    <div class="icono-seccion">I</div>
+                    <div class="titulo-seccion">Intro</div>
+                  </div>
+                  <div class="notas-director">Entra Piano<br>Órgano & Bajo adornan</div>
+                  <div class="preview-content"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </section>
+</body>
+</html>

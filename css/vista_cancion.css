@@ -1,0 +1,369 @@
+/* css/vista_cancion.css */
+
+#cancionCompletaGrid {
+  display: grid;
+  /* Define dos columnas de igual ancho, con un espacio entre ellas */
+  grid-template-columns: 1fr 1fr;
+  gap: 10px; /* Espacio entre las columnas y las filas */
+  padding: 10px 0;
+}
+
+@media (max-width: 768px) {
+  #cancionCompletaGrid {
+    /* En pantallas más pequeñas, cambiar a una sola columna */
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Opcional: Asegúrate de que las secciones no se "rompan" entre columnas */
+.seccionVP {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* ESTILOS GENERALES (PARA VISTA EN PANTALLA) - Algunas reglas ya estaban, otras ajustadas */
+
+.encabezado-cancion {
+  text-align: center;
+  margin-bottom: 15px; /* Espacio después del encabezado */
+  padding-bottom: 5px;
+  border-bottom: 1px solid #eee; /* Un borde más sutil */
+}
+
+.encabezado-cancion h1 {
+  font-size: 1.5em; /* Ajusta el tamaño del título */
+  margin-bottom: 5px;
+  color: #000;
+}
+.encabezado-cancion p {
+  font-size: 0.9em; /* Ajusta el tamaño de la info de tono/BPM */
+  color: #555;
+}
+
+/* Clases específicas que querías integrar/ajustar */
+.titulo-seccion {
+  font-weight: bold;
+  font-size: 1.1em;
+  text-transform: capitalize;
+}
+
+.notas-director {
+  font-style: italic;
+  color: #555; /* Se mantiene este color del código que indicaste */
+  margin-bottom: 10px;
+  font-size: 0.9em; /* Se mantiene este tamaño del código que indicaste */
+}
+
+.song-line-pair {
+  display: flex;
+  flex-direction: column; /* Apila los hijos verticalmente */
+  margin-bottom: 5px; /* Espacio entre diferentes pares de líneas de canción */
+  font-family: monospace; /* Para mantener la alineación de los espacios */
+  white-space: pre; /* IMPORTANTE: Mantiene los espacios y saltos de línea dentro de los div */
+}
+
+.chord-display {
+  color: #ff8800; /* Un color distintivo para los acordes */
+  font-weight: bold;
+  line-height: 1.2em; /* Controla el espacio vertical entre acorde y letra */
+}
+
+.lyric-display {
+  line-height: 1.2em; /* Controla el espacio vertical */
+  margin-top: -0.2em; /* Pequeño ajuste para acercar más la letra al acorde */
+  /* Nota: El color de lyric-display para pantalla no estaba en el fragmento que diste, si necesitas uno, añádelo aquí */
+}
+
+
+/* ESTILOS PARA LOS CONTROLES DE TRANSPOSICIÓN */
+.transposition-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* Espacio entre elementos */
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  justify-content: center; /* Centra los controles */
+  flex-wrap: wrap; /* Permite que los elementos salten de línea en pantallas pequeñas */
+}
+
+.transposition-controls label {
+  font-weight: bold;
+  color: #333;
+}
+
+.transposition-controls #current-key {
+  font-weight: bold;
+  color: #007bff;
+  min-width: 40px; /* Para que no se mueva mucho el layout */
+  text-align: center;
+}
+
+.transposition-controls .btn {
+  padding: 5px 12px;
+  font-size: 1.2em;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  transition: background-color 0.2s ease;
+}
+
+.transposition-controls .btn:hover {
+  background-color: #0056b3;
+}
+
+.transposition-controls #transposeValue {
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #333;
+  min-width: 30px; /* Para mantener el espacio */
+  text-align: center;
+}
+/* Estilos para el Mapa de Canción */
+.mapa-cancion {
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  text-align: center; /* Centra el título H3 */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05); /* Sutil sombra para la sección */
+}
+
+.mapa-cancion h3 {
+  margin-top: 0;
+  color: #333;
+  margin-bottom: 15px; /* Espacio debajo del título */
+  font-size: 1.3em;
+}
+
+.mapa-iconos-grid {
+  display: flex; /* Para que los iconos se alineen en una fila */
+  flex-wrap: wrap; /* Permite que los iconos salten a la siguiente línea si no hay espacio */
+  gap: 8px; /* Espacio entre los iconos */
+  justify-content: center; /* Centra los iconos horizontalmente */
+  align-items: center; /* Centra verticalmente si los iconos tienen diferentes alturas */
+}
+
+.mapa-icono-item {
+  width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background-color: #ffff;
+    border: 2px solid #f1c40f;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 10px;
+    font-size: 13px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Sutil sombra para dar profundidad */
+}
+
+.mapa-icono-item:hover {
+  background-color: #0056b3; /* Color al pasar el ratón */
+  transform: translateY(-2px); /* Pequeño efecto de elevación */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2); /* Sombra más pronunciada al pasar el ratón */
+}
+
+
+
+
+
+
+
+/* --- ESTILOS ESPECÍFICOS PARA LA IMPRESIÓN --- */
+@media print {
+  html, body {
+    margin: 0; /* Asegura que no hay margen en la página HTML base */
+    padding: 0; /* Asegura que no hay padding en la página HTML base */
+    width: 100%;
+    height: auto; /* Permite que el contenido se extienda a múltiples páginas */
+    background-color: #fff;
+    font-family: Arial, sans-serif; /* Una fuente más estándar para impresión */
+    font-size: 9.5pt; /* Ajusta este tamaño para que quepan más líneas por página */
+    line-height: 1.3; /* Espaciado entre líneas para legibilidad */
+  }
+
+  /* Oculta elementos que NO deben aparecer en el PDF */
+  header,
+  .nav,
+  .pdf-download-control, /* ¡Asegúrate de que este se oculte en la impresión! */
+  footer {
+    display: none !important;
+  }
+
+  /* Asegura que no haya un margen superior indeseado en el primer elemento del body
+     (especialmente si estás imprimiendo el .form-section) */
+  body > *:first-child,
+  .form-section {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* Contenedor principal de la canción */
+  .contenedor-acordes {
+    width: 100% !important;
+    max-width: none !important; /* Elimina límite de ancho para impresión */
+    /* Márgenes internos de la canción en el PDF, ajustados para A4 (210x297mm) */
+    padding: 10mm 15mm !important; /* 10mm arriba/abajo, 15mm izquierda/derecha */
+    margin: 0 !important; /* Elimina cualquier margen externo */
+    box-shadow: none !important;
+    border: none !important;
+    position: relative; /* Ayuda con las reglas de salto de página */
+  }
+
+  /* Encabezado de la canción */
+  .encabezado-cancion {
+    text-align: center;
+    margin-bottom: 8mm; /* Espacio después del encabezado */
+    padding-bottom: 3mm;
+    border-bottom: 1px solid #ddd;
+    page-break-after: avoid; /* Evita que el encabezado se separe de la primera sección */
+    orphans: 3; /* Número mínimo de líneas de párrafo que deben quedar en una página */
+    widows: 3; /* Número mínimo de líneas de párrafo que deben pasar a la siguiente página */
+  }
+
+  .encabezado-cancion h1 {
+    font-size: 1.6em; /* Ajusta el tamaño del título */
+    margin-bottom: 3mm;
+    color: #000;
+  }
+  .encabezado-cancion p {
+    font-size: 0.9em;
+    color: #555;
+  }
+
+  /* Controles de Transposición */
+  .transposition-controls {
+    display: none !important; /* Generalmente no se quieren en el PDF */
+    /* Si decides dejarlos, ajusta sus márgenes y padding como los demás */
+  }
+
+  /* Mapa de la Canción */
+  .mapa-cancion {
+    margin-top: 6mm !important;
+    margin-bottom: 6mm !important;
+    padding: 5mm !important;
+    border: 1px solid #ddd !important;
+    border-radius: 8px !important;
+    background-color: #f9f9f9 !important;
+    text-align: center !important;
+    box-shadow: none !important;
+    page-break-after: avoid !important; /* Evita que el mapa se corte */
+    orphans: 2 !important;
+    widows: 2 !important;
+  }
+  .mapa-cancion h3 {
+    font-size: 1em !important;
+    margin-bottom: 5mm !important;
+  }
+  .mapa-iconos-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 1.5mm !important;
+  }
+
+  .mapa-icono-item {
+    width: auto !important;
+    height: auto !important;
+    min-width: 25px !important;
+    min-height: 25px !important;
+    border-radius: 50% !important;
+    background-color: #f0f0f0 !important;
+    color: #333 !important;
+    border: 1px solid #ccc !important;
+    padding: 1mm 3mm !important;
+    font-size: 0.7em !important;
+    box-shadow: none !important;
+    cursor: default !important;
+    margin-right: 0 !important;
+  }
+  .mapa-icono-item:hover {
+    background-color: #f0f0f0 !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* GRANDE CAMBIO: Grilla de la Canción Completa a una sola columna */
+  #cancionCompletaGrid {
+    display: block !important; /* ¡FUERZA UNA SOLA COLUMNA para la impresión! */
+    height: auto !important;
+    overflow: visible !important;
+    max-height: none !important;
+    margin-top: 8mm; /* Espacio superior para el contenido de la canción */
+  }
+
+  /* Secciones individuales de la canción */
+  .seccionVP {
+    border: 1px solid #eee !important;
+    background-color: #fff !important;
+    padding: 7mm !important; /* Ajuste del padding */
+    margin-bottom: 8mm !important; /* Espacio entre secciones */
+    box-shadow: none !important;
+    page-break-inside: avoid; /* Evita que la sección se corte */
+    break-inside: avoid-page; /* Más robusto */
+    orphans: 3;
+    widows: 3;
+  }
+
+  .cabecera {
+    display: flex; /* Asegura que se mantenga el layout flex */
+    align-items: center;
+    margin-bottom: 5mm; /* Espacio entre cabecera y notas/contenido */
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 3mm;
+    page-break-after: avoid;
+  }
+
+  .icono-seccion {
+    background-color: #f0f0f0 !important;
+    color: #333 !important;
+    border: 1px solid #ccc !important;
+    padding: 1.5mm 4mm !important;
+    font-size: 0.75em;
+  }
+
+  .titulo-seccion {
+    font-size: 1em !important;
+    color: #000 !important;
+  }
+
+  .notas-director {
+    font-style: italic;
+    color: #555;
+    margin-bottom: 5mm; /* Espacio entre notas y contenido */
+    font-size: 0.85em;
+  }
+
+  /* Líneas de Acordes y Letra */
+  .song-line-pair {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 2mm !important; /* Espacio reducido entre líneas */
+    page-break-inside: avoid; /* Evita que el par de acorde/letra se rompa */
+    break-inside: avoid-page;
+    orphans: 3;
+    widows: 3;
+  }
+  .chord-display {
+    color: #000 !important; /* Acordes en negro para impresión */
+    font-size: 0.9em !important; /* Ligeramente más pequeños */
+    font-weight: bold;
+    white-space: pre; /* Crucial para la alineación de acordes */
+  }
+  .lyric-display {
+    color: #000 !important; /* Letra en negro para impresión */
+    font-size: 0.95em !important; /* Ligeramente más pequeños */
+    line-height: 1.2em !important; /* Interlineado más ajustado */
+    margin-top: -0.2em !important; /* Ajuste para acercar acorde y letra */
+    white-space: pre; /* Crucial para la alineación de letras */
+  }
+}

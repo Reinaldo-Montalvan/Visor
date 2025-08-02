@@ -1,0 +1,138 @@
+/* Estilos para el modo presentación en vista_cancion.html */
+
+/* Contenedor principal de la canción en modo vista */
+.song-view-container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #fcfcfc;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Estilos para el título y metadatos de la canción */
+.encabezado-cancion h1 {
+    color: #2c3e50;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 2.2em;
+}
+
+.encabezado-cancion p {
+    color: #555;
+    text-align: center;
+    margin-bottom: 5px;
+    font-size: 1.1em;
+}
+
+/* Contenedor del contenido de la canción (letra y acordes) */
+.song-content-display { /* Usar este ID si tu div principal de contenido es songContent */
+    white-space: pre-wrap; /* Mantiene saltos de línea y espacios tal como están */
+    font-family: 'Courier New', Courier, monospace; /* Fuente monoespaciada para acordes y letra */
+    font-size: 1.2em; /* Tamaño de fuente más grande para lectura fácil */
+    line-height: 1.6;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    border-radius: 6px;
+    margin-top: 25px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    overflow-y: auto; /* Permite scroll si el contenido es muy largo */
+    height: 60vh; /* Altura para que quepa en la pantalla sin ser demasiado largo */
+    max-height: 70vh; /* Límite para evitar que ocupe toda la pantalla en modo normal */
+}
+
+/* Estilos para los controles del modo presentación */
+.presentation-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #e9ecef;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.control-group label {
+    font-weight: bold;
+    color: #34495e;
+}
+
+/* Ajustes para los inputs y selects */
+.presentation-controls input[type="range"],
+.presentation-controls select {
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 1em;
+    min-width: 120px; /* Asegura un ancho mínimo */
+}
+
+.presentation-controls input[type="range"] {
+    flex-grow: 1; /* Permite que la barra de rango crezca */
+}
+
+/* Estilo para el botón de scroll cuando está activo */
+#toggleScrollBtn.active { /* Usar ID para mayor especificidad si es necesario */
+    background-color: #28a745; /* Verde para indicar que está activo */
+    border-color: #28a745;
+}
+
+#toggleScrollBtn.active:hover {
+    background-color: #218838;
+}
+
+/* Estilos para modo pantalla completa */
+/* Ocultar elementos en modo pantalla completa */
+:fullscreen .header,
+:-webkit-full-screen .header,
+:-moz-full-screen .header,
+:-ms-fullscreen .header {
+    display: none; /* Ocultar el encabezado */
+}
+
+:fullscreen .pdf-download-control,
+:-webkit-full-screen .pdf-download-control,
+:-moz-full-screen .pdf-download-control,
+:-ms-fullscreen .pdf-download-control {
+    display: none; /* Ocultar controles de PDF */
+}
+
+:fullscreen .back-btn, /* Asegúrate de que el botón de volver tenga esta clase si no es un ancla con href */
+:-webkit-full-screen .back-btn,
+:-moz-full-screen .back-btn,
+:-ms-fullscreen .back-btn {
+    display: none; /* Ocultar el botón de volver */
+}
+
+/* Ajustes de tamaño de fuente y scroll para pantalla completa */
+:fullscreen .song-content-display,
+:-webkit-full-screen .song-content-display,
+:-moz-full-screen .song-content-display,
+:-ms-fullscreen .song-content-display {
+    font-size: 1.5em; /* Aumenta el tamaño de fuente */
+    height: 100vh; /* Ocupa toda la altura de la pantalla */
+    max-height: unset; /* Deshace el max-height */
+    padding: 50px; /* Más padding para una mejor lectura */
+    box-sizing: border-box; /* Incluye padding en la altura */
+    background-color: #222; /* Fondo oscuro */
+    color: #eee; /* Texto claro */
+    border: none;
+    border-radius: 0;
+    overflow-y: auto; /* Mantener scroll si el contenido es gigante */
+}
+
+/* Asegura que los acordes mantengan su color en modo oscuro si los estilizaras */
+:fullscreen .song-content-display span.chord,
+:-webkit-full-screen .song-content-display span.chord {
+    /* Si tienes los acordes dentro de un span.chord, puedes darles un color diferente */
+    color: #98c379; /* Un color que contraste bien */
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subir Canción</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="#" class="logo">Visor de Acordes</a>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="lista_canciones.html">Canciones</a></li>
+          <li><a href="subir_cancion.html">Subir Canción</a></li>
+          <li><a href="repertorios.html">Repertorios</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="form-section">
+    <h1>Agregar Canción</h1>
+    <div class="form-group">
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre">
+    </div>
+    <div class="row">
+      <div class="form-group">
+        <label for="artista">Artista</label>
+        <input type="text" id="artista" name="artista">
+      </div>
+      <div class="form-group">
+        <label for="youtube">Link YouTube</label>
+        <input type="text" id="youtube" name="youtube">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Nota</label>
+      <div class="tone-buttons" id="notes">
+        <button>A</button><button>B</button><button>C</button>
+        <button>D</button><button>E</button><button>F</button><button>G</button>
+      </div>
+      <div class="double-buttons">
+        <button id="bemol">b</button>
+        <button id="sostenido">#</button>
+      </div>
+      <div class="double-buttons">
+        <button id="mayor">Mayor</button>
+        <button id="menor">Menor</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="tempo">Tempo</label>
+        <input type="number" id="tempo" name="tempo" value="120">
+      </div>
+      <div class="form-group">
+        <label for="figura">Figura</label>
+        <select id="figura" name="figura">
+          <option value="2/4">2/4</option>
+          <option value="3/4">3/4</option>
+          <option value="4/4" selected>4/4</option>
+          <option value="6/8">6/8</option>
+          <option value="9/8">9/8</option>
+          <option value="12/8">12/8</option>
+          <option value="5/4">5/4</option>
+          <option value="7/8">7/8</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="submit-button" id="guardarBtn">Siguiente</button>
+  </section>
+
+  <script type="module" src="js/subir-cancion.js"></script>
+</body>
+</html>

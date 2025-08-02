@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Repertorio</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/vista_cancion.css"> <link rel="stylesheet" href="css/repertorio_detalle.css"> </head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+          <a href="#" class="logo">Visor de Acordes</a>
+          <nav class="nav">
+            <ul class="nav-list">
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="lista_canciones.html">Canciones</a></li>
+              <li><a href="subir_cancion.html">Subir Canción</a></li>
+              <li><a href="repertorios.html">Repertorios</a></li>
+              <li><a href="#">Contacto</a></li>
+            </ul>
+          </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 id="nombreRepertorioDetalle">Cargando Repertorio...</h2>
+        <input type="text" id="inputNombreRepertorio" style="display:none; margin-bottom: 10px;" placeholder="Nuevo nombre del repertorio">
+        <button id="guardarNombreBtn" class="btn primary-btn" style="display:none; margin-bottom: 10px;">Guardar Nuevo Nombre</button>
+
+        <div class="repertorio-actions" style="margin-bottom: 20px;">
+            <button id="guardarOrdenBtn" class="btn primary-btn" style="display:none;">Guardar Orden</button>
+            <button id="editarRepertorioBtn" class="btn secondary-btn">Editar Nombre / Canciones</button>
+            <button id="eliminarRepertorioBtn" class="btn danger-btn">Eliminar Repertorio</button>
+            <button id="iniciarModoPresentacionBtn" class="btn success-btn">Iniciar Modo Presentación</button>
+        </div>
+
+        <div class="add-song-section" style="margin-bottom: 20px;">
+            <h3>Añadir Canciones al Repertorio</h3>
+            <input type="text" id="searchInput" placeholder="Buscar canción por título o artista">
+            <button id="searchBtn" class="btn primary-btn">Buscar</button>
+            <div id="searchResults" class="search-results-container">
+                <p id="searchMessage"></p>
+            </div>
+        </div>
+
+        <h3>Canciones en el Repertorio</h3>
+        <div id="cancionesDelRepertorioContainer" class="sortable-list">
+            <p>Obteniendo canciones del repertorio...</p>
+        </div>
+
+        <button onclick="window.history.back()" class="btn back-btn" style="margin-top: 20px;">Volver a Repertorios</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+    <script type="module">
+        // Importaciones de Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+        // Configuración de Firebase (asegúrate que estos datos son correctos o impórtalos desde firebase-config.js)
+        const firebaseConfig = {
+            apiKey: "AIzaSyASdLyPmUTZJBp_5xRf_fl3ebvAWqIeCHQ",
+            authDomain: "visor-canciones.firebaseapp.com",
+            projectId: "visor-canciones",
+            storageBucket: "visor-canciones.appspot.com",
+            messagingSenderId: "435698010758",
+            appId: "1:435698010758:web:5a95a3a181fb47d009df07"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Referencias a elementos del DOM (Actualizadas)
+        const nombreRepertorioDetalle = document.getElementById("nombreRepertorioDetalle");
+        const inputNombreRepertorio = document.getElementById("inputNombreRepertorio");
+        const guardarNombreBtn = document.getElementById("guardarNombreBtn");
+        const cancionesDelRepertorioContainer = document.getElementById("cancionesDelRepertorioContainer");
+        const guardarOrdenBtn = document.getElementById("guardarOrdenBtn");
+        const editarRepertorioBtn = document.getElementById("editarRepertorioBtn");
+        const eliminarRepertorioBtn = document.getElementById("eliminarRepertorioBtn");
+        const iniciarModoPresentacionBtn = document.getElementById("iniciarModoPresentacionBtn"); // NUEVO
+
+        const searchInput = document.getElementById("searchInput"); // NUEVO
+        const searchBtn = document.getElementById("searchBtn"); // NUEVO
+        const searchResults = document.getElementById("searchResults"); // NUEVO
+        const searchMessage = document.getElementById("searchMessage"); // NUEVO
+
+        let currentRepertorioId = null;
+        let repertorioActualCanciones = []; // Para almacenar las canciones del repertorio cargado
+
+        // Función principal para cargar los detalles del repertorio
+        async function cargarDetalleRepertorio() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const repertorioId = urlParams.get('id');
+            currentRepertorioId = repertorioId;
+
+            if (!repertorioId) {
+                nombreRepertorioDetalle.textContent = "Error: ID de repertorio no encontrado.";
+                cancionesDelRepertorioContainer.innerHTML = "";
+                return;
+            }
+
+            nombreRepertorioDetalle.textContent = "Cargando...";
+            cancionesDelRepertorioContainer.innerHTML = "<p>Obteniendo canciones del repertorio...</p>";
+            guardarOrdenBtn.style.display = 'none';
+
+            try {
+                const docRef = doc(db, "repertorios", repertorioId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const repertorioData = docSnap.data();
+                    nombreRepertorioDetalle.textContent = repertorioData.nombre;
+                    cancionesDelRepertorioContainer.innerHTML = ""; // Limpiar mensaje de carga
+
+                    repertorioActualCanciones = repertorioData.canciones || []; // Inicializar
+                    if (repertorioActualCanciones.length > 0) {
+                        repertorioActualCanciones.forEach(cancion => {
+                            const div = document.createElement("div");
+                            div.className = "cancion-repertorio-item";
+                            div.dataset.cancionId = cancion.id;
+                            div.dataset.cancionTitulo = cancion.titulo;
+                            div.dataset.cancionTono = cancion.tono;
+                            div.innerHTML = `
+                                <h4>${cancion.titulo}</h4>
+                                <p>Tono: ${cancion.tono || 'N/A'}</p>
+                                <div class="item-actions">
+                                    <a href="vista_cancion.html?id=${cancion.id}" class="btn ver-btn">Ver Canción</a>
+                                    <button class="btn delete-small-btn" onclick="eliminarCancionDeRepertorio('${cancion.id}', event)">X</button>
+                                </div>
+                            `;
+                            cancionesDelRepertorioContainer.appendChild(div);
+                        });
+
+                        // Inicializar SortableJS después de que las canciones estén en el DOM
+                        const sortable = Sortable.create(cancionesDelRepertorioContainer, {
+                            animation: 150,
+                            ghostClass: 'sortable-ghost',
+                            onEnd: function (evt) {
+                                guardarOrdenBtn.style.display = 'inline-block';
+                            }
+                        });
+
+                    } else {
+                        cancionesDelRepertorioContainer.innerHTML = "<p>Este repertorio no tiene canciones.</p>";
+                    }
+
+                } else {
+                    nombreRepertorioDetalle.textContent = "Repertorio no encontrado.";
+                    cancionesDelRepertorioContainer.innerHTML = "<p>El repertorio solicitado no existe.</p>";
+                }
+            } catch (error) {
+                console.error("Error al cargar el detalle del repertorio:", error);
+                nombreRepertorioDetalle.textContent = "Error al cargar el repertorio.";
+                cancionesDelRepertorioContainer.innerHTML = "<p>Hubo un error al cargar el repertorio. Por favor, inténtalo de nuevo.</p>";
+            }
+        }
+
+        // --- FUNCIONES Y EVENTOS EXISTENTES (Orden, Eliminar Canción, Editar Nombre, Eliminar Repertorio) ---
+
+        guardarOrdenBtn.addEventListener('click', async () => {
+            const nuevosOrden = [];
+            Array.from(cancionesDelRepertorioContainer.children).forEach(item => {
+                nuevosOrden.push({
+                    id: item.dataset.cancionId,
+                    titulo: item.dataset.cancionTitulo,
+                    tono: item.dataset.cancionTono
+                });
+            });
+
+            try {
+                const repertorioRef = doc(db, "repertorios", currentRepertorioId);
+                await updateDoc(repertorioRef, {
+                    canciones: nuevosOrden
+                });
+                repertorioActualCanciones = nuevosOrden; // Actualizar la variable local
+                alert("Orden de canciones guardado con éxito.");
+                guardarOrdenBtn.style.display = 'none';
+            } catch (error) {
+                console.error("Error al guardar el nuevo orden:", error);
+                alert("Error al guardar el orden. Inténtalo de nuevo.");
+            }
+        });
+
+        window.eliminarCancionDeRepertorio = async function(cancionIdAEliminar, event) {
+            event.stopPropagation();
+            if (!currentRepertorioId) {
+                alert("Error: No se ha cargado un repertorio.");
+                return;
+            }
+
+            if (!confirm("¿Estás seguro de que quieres eliminar esta canción del repertorio?")) {
+                return;
+            }
+
+            try {
+                const repertorioRef = doc(db, "repertorios", currentRepertorioId);
+                const docSnap = await getDoc(repertorioRef);
+
+                if (docSnap.exists()) {
+                    const repertorioData = docSnap.data();
+                    const cancionesActualizadas = repertorioData.canciones.filter(c => c.id !== cancionIdAEliminar);
+
+                    await updateDoc(repertorioRef, {
+                        canciones: cancionesActualizadas
+                    });
+                    alert("Canción eliminada del repertorio con éxito.");
+                    // Recargar el repertorio para que los cambios se reflejen
+                    cargarDetalleRepertorio();
+                } else {
+                    alert("Repertorio no encontrado.");
+                }
+            } catch (error) {
+                console.error("Error al eliminar la canción del repertorio:", error);
+                alert("Error al eliminar la canción. Inténtalo de nuevo.");
+            }
+        };
+
+        editarRepertorioBtn.addEventListener('click', () => {
+            const isEditing = inputNombreRepertorio.style.display === 'inline-block';
+            inputNombreRepertorio.style.display = isEditing ? 'none' : 'inline-block';
+            guardarNombreBtn.style.display = isEditing ? 'none' : 'inline-block';
+
+            if (!isEditing) {
+                inputNombreRepertorio.value = nombreRepertorioDetalle.textContent;
+                inputNombreRepertorio.focus();
+            }
+            guardarOrdenBtn.style.display = 'none';
+        });
+
+        guardarNombreBtn.addEventListener('click', async () => {
+            const nuevoNombre = inputNombreRepertorio.value.trim();
+            if (!nuevoNombre) {
+                alert("El nombre del repertorio no puede estar vacío.");
+                return;
+            }
+            if (!currentRepertorioId) {
+                alert("Error: No se ha cargado un repertorio.");
+                return;
+            }
+
+            try {
+                const repertorioRef = doc(db, "repertorios", currentRepertorioId);
+                await updateDoc(repertorioRef, {
+                    nombre: nuevoNombre
+                });
+                alert("Nombre del repertorio actualizado con éxito.");
+                nombreRepertorioDetalle.textContent = nuevoNombre;
+                inputNombreRepertorio.style.display = 'none';
+                guardarNombreBtn.style.display = 'none';
+            } catch (error) {
+                console.error("Error al actualizar el nombre del repertorio:", error);
+                alert("Error al actualizar el nombre. Inténtalo de nuevo.");
+            }
+        });
+
+        eliminarRepertorioBtn.addEventListener('click', async () => {
+            if (!currentRepertorioId) {
+                alert("Error: No se ha cargado un repertorio para eliminar.");
+                return;
+            }
+
+            if (!confirm("¿Estás seguro de que quieres eliminar este repertorio COMPLETAMENTE? Esta acción no se puede deshacer.")) {
+                return;
+            }
+
+            try {
+                await deleteDoc(doc(db, "repertorios", currentRepertorioId));
+                alert("Repertorio eliminado con éxito.");
+                window.location.href = "repertorios.html";
+            } catch (error) {
+                console.error("Error al eliminar el repertorio:", error);
+                alert("Error al eliminar el repertorio. Inténtalo de nuevo.");
+            }
+        });
+
+        // --- NUEVAS FUNCIONES PARA AÑADIR CANCIONES ---
+
+        // Función para buscar canciones en la base de datos
+        async function buscarCanciones() {
+            const searchTerm = searchInput.value.trim();
+            searchResults.innerHTML = ''; // Limpiar resultados anteriores
+            searchMessage.textContent = 'Buscando canciones...';
+
+            if (!searchTerm) {
+                searchMessage.textContent = 'Por favor, introduce un título o artista para buscar.';
+                return;
+            }
+
+            try {
+                const cancionesRef = collection(db, "canciones");
+                let q;
+
+                // Consulta por título (ignoring case for a better user experience)
+                // Nota: Firestore no soporta búsquedas "LIKE" nativas sin indexación adicional.
+                // Una búsqueda por `startsWith` es común, pero para más flexibilidad,
+                // a veces se usa una combinación de `where` o se procesa más en el cliente.
+                // Aquí, haremos una búsqueda simple por "nombre" o "artista" que contenga el término.
+                // Para búsquedas más avanzadas, considerar una librería de búsqueda o un servicio externo.
+
+                // Haremos 2 consultas: una por nombre y otra por artista.
+                // Firestore no permite 'OR' en `where` directamente para campos diferentes sin combinar.
+                const queryByName = query(cancionesRef, where("nombre", ">=", searchTerm), where("nombre", "<=", searchTerm + '\uf8ff'));
+                const queryByArtist = query(cancionesRef, where("artista", ">=", searchTerm), where("artista", "<=", searchTerm + '\uf8ff'));
+
+                const [nameSnapshot, artistSnapshot] = await Promise.all([getDocs(queryByName), getDocs(queryByArtist)]);
+
+                let results = [];
+                nameSnapshot.forEach(doc => {
+                    results.push({ id: doc.id, ...doc.data() });
+                });
+                artistSnapshot.forEach(doc => {
+                    // Evitar duplicados si la canción coincide por nombre y artista
+                    if (!results.some(r => r.id === doc.id)) {
+                        results.push({ id: doc.id, ...doc.data() });
+                    }
+                });
+
+                if (results.length > 0) {
+                    searchMessage.textContent = `Se encontraron ${results.length} canciones.`;
+                    results.forEach(cancion => {
+                        // Comprobar si la canción ya está en el repertorio actual
+                        const isInRepertorio = repertorioActualCanciones.some(c => c.id === cancion.id);
+
+                        const div = document.createElement("div");
+                        div.className = "search-result-item";
+                        div.innerHTML = `
+                            <h4>${cancion.nombre}</h4>
+                            <p>Artista: ${cancion.artista || 'N/A'}</p>
+                            <p>Tono: ${cancion.tono || 'N/A'}</p>
+                            <button class="btn small-btn add-to-repertorio-btn"
+                                data-cancion-id="${cancion.id}"
+                                data-cancion-titulo="${cancion.nombre}"
+                                data-cancion-tono="${cancion.tono || 'N/A'}"
+                                ${isInRepertorio ? 'disabled' : ''}>
+                                ${isInRepertorio ? 'Añadida' : 'Añadir al Repertorio'}
+                            </button>
+                        `;
+                        searchResults.appendChild(div);
+                    });
+
+                    // Añadir event listeners a los botones de añadir
+                    searchResults.querySelectorAll('.add-to-repertorio-btn').forEach(button => {
+                        button.addEventListener('click', agregarCancionARepertorio);
+                    });
+                } else {
+                    searchMessage.textContent = 'No se encontraron canciones con ese término de búsqueda.';
+                }
+
+            } catch (error) {
+                console.error("Error al buscar canciones:", error);
+                searchMessage.textContent = 'Error al buscar canciones. Inténtalo de nuevo.';
+            }
+        }
+
+        // Función para agregar una canción encontrada al repertorio actual
+        async function agregarCancionARepertorio(event) {
+            const button = event.target;
+            const cancionId = button.dataset.cancionId;
+            const cancionTitulo = button.dataset.cancionTitulo;
+            const cancionTono = button.dataset.cancionTono;
+
+            if (!currentRepertorioId) {
+                alert("Error: No se ha cargado un repertorio para añadir canciones.");
+                return;
+            }
+
+            const nuevaCancion = {
+                id: cancionId,
+                titulo: cancionTitulo,
+                tono: cancionTono
+            };
+
+            // Verificar si la canción ya está en el repertorio
+            const exists = repertorioActualCanciones.some(c => c.id === nuevaCancion.id);
+            if (exists) {
+                alert("Esta canción ya está en el repertorio.");
+                return;
+            }
+
+            try {
+                const repertorioRef = doc(db, "repertorios", currentRepertorioId);
+                // Obtener el estado actual del repertorio para evitar sobrescribir
+                const docSnap = await getDoc(repertorioRef);
+                let canciones = [];
+                if (docSnap.exists() && docSnap.data().canciones) {
+                    canciones = docSnap.data().canciones;
+                }
+
+                canciones.push(nuevaCancion); // Añadir la nueva canción al array
+                await updateDoc(repertorioRef, {
+                    canciones: canciones
+                });
+                alert("Canción añadida al repertorio con éxito.");
+                button.disabled = true;
+                button.textContent = 'Añadida';
+                cargarDetalleRepertorio(); // Recargar para actualizar la lista y SortableJS
+            } catch (error) {
+                console.error("Error al añadir canción al repertorio:", error);
+                alert("Error al añadir canción. Inténtalo de nuevo.");
+            }
+        }
+
+        // Event listener para el botón de búsqueda
+        searchBtn.addEventListener('click', buscarCanciones);
+        // Opcional: Permitir búsqueda al presionar Enter en el input
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                buscarCanciones();
+            }
+        });
+
+        // --- NUEVA FUNCION: Iniciar Modo Presentación ---
+        iniciarModoPresentacionBtn.addEventListener('click', () => {
+            if (repertorioActualCanciones.length === 0) {
+                alert("Este repertorio no tiene canciones para iniciar el modo presentación.");
+                return;
+            }
+
+            // Construir una URL con los IDs de las canciones para el modo presentación
+            // Usaremos una nueva página `repertorio_presentacion.html`
+            const songIds = repertorioActualCanciones.map(c => c.id).join(',');
+            window.open(`repertorio_presentacion.html?ids=${songIds}`, '_blank');
+        });
+
+
+        // Cargar el repertorio al cargar la página
+        cargarDetalleRepertorio();
+    </script>
+</body>
+</html>

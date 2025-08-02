@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ver Canción</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/vista_cancion.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  
+</head>
+<body>
+  
+  <header class="header">
+    <div class="container header-container">
+      <a href="#" class="logo">Visor de Acordes</a>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="lista_canciones.html">Canciones</a></li>
+          <li><a href="subir_cancion.html">Subir Canción</a></li>
+          <li><a href="#">Repertorios</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="form-section">
+    <main class="contenedor-acordes">
+      <section class="encabezado-cancion">
+        <h1>titulo de la cancion</h1>
+        <p><strong>Artista</strong></p>
+        <p>
+          Tono: <span id="tono">notes</span> &nbsp; | &nbsp;
+          BPM: <span id="bpm">tempo</span> &nbsp; | &nbsp;
+          Time: <span id="tiempo">figura</span>
+        </p>
+      </section>
+
+      <div class="transposition-controls">
+        <label for="current-key">Tono Original:</label>
+        <span id="current-key"></span>
+        <label for="transpose-steps">Transponer:</label>
+        <span id="transposeValue">0</span> Semitonos
+        <button id="transposeDown" class="btn">-</button>
+        <button id="transposeUp" class="btn">+</button>
+      </div>
+
+      <section class="mapa-cancion">
+        <h3>Mapa de la Canción</h3>
+        <div id="mapaCancionContainer" class="mapa-iconos-grid">
+          </div>
+      </section>
+
+      <div id="cancionCompletaGrid">
+        </div>
+
+    
+      </main>
+    <div class="pdf-download-control" style="text-align: center; margin-top: 20px;">
+  <a id="editarBtn" class="btn editar-btn">Editar</a>
+  <button id="printPdfBtn" class="btn secondary-btn" style="margin-left: 10px;">Imprimir Canción (a PDF)</button> 
+
+<!-- Modal para selección y creación de repertorio -
+<div id="modalRepertorio" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%); background:white; padding:20px; border:1px solid #ccc; z-index:1000;">
+  <h3>Agregar a Repertorio</h3>
+  
+  <label for="selectRepertorio">Selecciona un repertorio existente:</label><br>
+  <select id="selectRepertorio">
+    <option value="">--Seleccionar--</option>
+  </select>
+  
+  <br><br>
+  <label for="nuevoRepertorio">O crea un nuevo repertorio:</label><br>
+  <input type="text" id="nuevoRepertorio" placeholder="Nombre nuevo repertorio">
+  
+  <br><br>
+  <button id="confirmarAgregar">Agregar</button>
+  <button onclick="cerrarModal()">Cancelar</button>
+</div>->
+
+<!-- Overlay (oscurece el fondo) -->
+<div id="modalOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:900;" onclick="cerrarModal()"></div>
+</div>
+
+  </section>
+
+  <script type="module" src="js/vista_cancion_script.js"></script>
+
+
+
+
+
+</body>
+</html>

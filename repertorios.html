@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Repertorios</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+          <a href="#" class="logo">Visor de Acordes</a>
+          <nav class="nav">
+            <ul class="nav-list">
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="lista_canciones.html">Canciones</a></li>
+              <li><a href="subir_cancion.html">Subir Canción</a></li>
+              <li><a href="repertorios.html">Repertorios</a></li> <li><a href="#">Contacto</a></li>
+            </ul>
+          </nav>
+        </div>
+    </header>
+
+    <div class="container">
+  <h2>Mis Repertorios</h2>
+
+  <div class="repertorios-header">
+    <button class="btn crear-btn" onclick="window.location.href='crear_repertorio.html'">+ Crear Nuevo Repertorio</button>
+  </div>
+
+  <div id="repertoriosContainer" class="repertorios-grid">
+    <p>Cargando repertorios...</p>
+  </div>
+</div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyASdLyPmUTZJBp_5xRf_fl3ebvAWqIeCHQ",
+             authDomain: "visor-canciones.firebaseapp.com",
+             projectId: "visor-canciones",
+             storageBucket: "visor-canciones.appspot.com",
+             messagingSenderId: "435698010758",
+             appId: "1:435698010758:web:5a95a3a181fb47d009df07"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const repertoriosContainer = document.getElementById("repertoriosContainer");
+
+        async function cargarRepertorios() {
+            repertoriosContainer.innerHTML = "<p>Cargando repertorios...</p>";
+            try {
+                const snapshot = await getDocs(collection(db, "repertorios"));
+                repertoriosContainer.innerHTML = "";
+
+                if (snapshot.empty) {
+                    repertoriosContainer.innerHTML = "<p>No hay repertorios creados.</p>";
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const div = document.createElement("div");
+                    div.className = "repertorio-item";
+                    // Enlace para ver los detalles del repertorio
+                    div.innerHTML = `
+                        <h3>${data.nombre}</h3>
+                        <p>Canciones: ${data.canciones.length}</p>
+                        <button onclick="verDetalleRepertorio('${doc.id}')" class="btn ver-btn">Ver Repertorio</button>
+                    `;
+                    repertoriosContainer.appendChild(div);
+                });
+            } catch (error) {
+                console.error("Error al cargar los repertorios:", error);
+                repertoriosContainer.innerHTML = "<p>Error al cargar los repertorios. Por favor, inténtalo de nuevo más tarde.</p>";
+            }
+        }
+
+        // Esta función podría llevarte a una nueva página o abrir un modal
+        window.verDetalleRepertorio = function(repertorioId) {
+            // Opción 1: Redirigir a una página de detalle de repertorio
+            window.location.href = `detalle_repertorio.html?id=${repertorioId}`;
+
+            // Opción 2: Abrir un modal o expandir la vista en la misma página (requeriría más JS/HTML)
+            // alert(`Aquí se mostrarán los detalles del repertorio con ID: ${repertorioId}`);
+        };
+
+        cargarRepertorios();
+    </script>
+</body>
+</html>

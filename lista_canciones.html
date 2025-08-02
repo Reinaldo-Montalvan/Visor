@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Lista de Canciones</title>
+    <link rel="stylesheet" href="css/style.css">
+</head> <body>
+    <header class="header">
+        <div class="container header-container">
+          <a href="#" class="logo">Visor de Acordes</a>
+          <nav class="nav">
+            <ul class="nav-list">
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="lista_canciones.html">Canciones</a></li>
+              <li><a href="subir_cancion.html">Subir Canción</a></li>
+              <li><a href="repertorios.html">Repertorios</a></li> <li><a href="#">Contacto</a></li>
+              <li><a href="#">Contacto</a></li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+<section class="search-section">
+    <div class="container">
+      <h3>Encuentra la próxima canción para tocar</h3>
+      <div class="search-box">
+        <input type="text" placeholder="Buscar canciones..." class="search-input" />
+        <button class="btn search-btn">Buscar</button>
+      </div>
+    </div>
+  </section>
+
+    <div class="container">
+        <h2>Todas las Canciones</h2>
+        <div id="cancionesContainer">
+            <p>Cargando canciones...</p> </div>
+
+        <h3>Crear Repertorio</h3>
+        <input type="text" id="nombreRepertorio" placeholder="Nombre del repertorio">
+        <button onclick="crearRepertorio()">Crear Repertorio con Seleccionadas</button>
+    </div>
+
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyASdLyPmUTZJBp_5xRf_fl3ebvAWqIeCHQ",
+        authDomain: "visor-canciones.firebaseapp.com",
+        projectId: "visor-canciones",
+        storageBucket: "visor-canciones.firebasestorage.app",
+        messagingSenderId: "435698010758",
+        appId: "1:435698010758:web:5a95a3a181fb47d009df07"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const cancionesContainer = document.getElementById("cancionesContainer");
+    const searchInput = document.querySelector(".search-input");
+    const searchBtn = document.querySelector(".search-btn");
+
+    let cancionesData = []; // lista global para búsqueda y filtrado
+
+    async function cargarCanciones() {
+        cancionesContainer.innerHTML = "<p>Cargando canciones...</p>";
+        try {
+            const snapshot = await getDocs(collection(db, "canciones"));
+            cancionesContainer.innerHTML = "";
+
+            if (snapshot.empty) {
+                cancionesContainer.innerHTML = "<p>No hay canciones cargadas.</p>";
+                return;
+            }
+
+            cancionesData = []; // limpia la lista antes de llenarla
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                // Reemplaza autor vacío por 'HIMNO'
+                const artista = data.artista && data.artista.trim() !== "" ? data.artista : "HIMNO";
+
+                cancionesData.push({
+                    id: doc.id,
+                    nombre: data.nombre,
+                    artista: artista,
+                    tono: data.tono
+                });
+            });
+
+            mostrarCanciones(cancionesData); // muestra todas al inicio
+
+        } catch (error) {
+            console.error("Error al cargar las canciones:", error);
+            cancionesContainer.innerHTML = "<p>Error al cargar las canciones. Por favor, inténtalo de nuevo más tarde.</p>";
+        }
+    }
+
+    function mostrarCanciones(canciones) {
+        cancionesContainer.innerHTML = ""; // limpia antes de mostrar
+        if (canciones.length === 0) {
+            cancionesContainer.innerHTML = "<p>No se encontraron canciones.</p>";
+            return;
+        }
+
+        canciones.forEach(data => {
+            const div = document.createElement("div");
+            div.className = "cancion-item";
+            div.innerHTML = `
+                <label>
+                    <input type="checkbox" class="checkbox-cancion"
+                    data-id="${data.id}"
+                    data-titulo="${data.nombre}"
+                    data-tono="${data.tono}">
+                    <strong>${data.nombre}</strong> - ${data.artista} - Tono: ${data.tono || "N/A"}
+                </label>
+                <div class="btn-group">
+                    <a href="agregar-acordes.html?id=${data.id}" class="btn editar-btn">Editar</a>
+                    <a href="vista_cancion.html?id=${data.id}" class="btn ver-btn">Ver Canción</a>
+                </div>
+            `;
+            cancionesContainer.appendChild(div);
+        });
+    }
+
+    function buscarCanciones() {
+        const query = searchInput.value.trim().toLowerCase();
+        const resultados = cancionesData.filter(c => 
+            c.nombre.toLowerCase().includes(query) ||
+            c.artista.toLowerCase().includes(query)
+        );
+        mostrarCanciones(resultados);
+    }
+
+    searchBtn.addEventListener("click", buscarCanciones);
+    searchInput.addEventListener("keyup", function(e) {
+        if (e.key === "Enter") buscarCanciones();
+    });
+
+    window.crearRepertorio = async function () {
+        const nombre = document.getElementById("nombreRepertorio").value.trim();
+        const checkboxes = document.querySelectorAll(".checkbox-cancion:checked");
+
+        if (!nombre) {
+            alert("Por favor, ingresa un nombre para el repertorio.");
+            return;
+        }
+
+        if (checkboxes.length === 0) {
+            alert("Selecciona al menos una canción.");
+            return;
+        }
+
+        const canciones = Array.from(checkboxes).map(cb => ({
+            id: cb.dataset.id,
+            titulo: cb.dataset.titulo,
+            tono: cb.dataset.tono
+        }));
+
+        try {
+            await addDoc(collection(db, "repertorios"), {
+                nombre,
+                canciones
+            });
+            alert("Repertorio creado con éxito.");
+            document.getElementById("nombreRepertorio").value = "";
+            checkboxes.forEach(cb => cb.checked = false);
+        } catch (error) {
+            console.error("Error al crear el repertorio:", error);
+            alert("Hubo un error al crear el repertorio. Inténtalo de nuevo.");
+        }
+    };
+
+    cargarCanciones();
+</script>
+
+</body>
+</html>
